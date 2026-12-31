@@ -2,7 +2,7 @@
 (() => {
   // Add your project screenshots here, e.g. {img:'images/sales.png', title:'Sales dashboard', link:'https://...'}
   const GALLERY = [];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;  
   const G = '#18B800', L = '#5CE000';
   const art = p => 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/' + p;
   const HERO = art('Man%20technologist/Dark/3D/man_technologist_3d_dark.png');
