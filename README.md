@@ -1,77 +1,97 @@
-<p align="center">
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=260&color=0:000000,60:0b3d00,100:18B800&text=Fatolu%20Peter%20Oluwadamilare&fontSize=46&fontColor=ffffff&fontAlignY=40&animation=fadeIn"/>
-</p>
+/* Emperor animation pack. Add before </body>: <script src="enhance.js"></script> */
+(() => {
+  // Add your project screenshots here, e.g. {img:'images/sales.png', title:'Sales dashboard', link:'https://...'}
+  const GALLERY = [];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const G = '#18B800', L = '#5CE000';
+  const art = p => 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/' + p;
+  const HERO = art('Man%20technologist/Dark/3D/man_technologist_3d_dark.png');
+  const ICONS = [[/expertise|what i do/i, 'Bar%20chart/3D/bar_chart_3d.png'], [/work speaks|project/i, 'Rocket/3D/rocket_3d.png'],
+    [/think with data/i, 'Robot/3D/robot_3d.png'], [/data decoded/i, 'Books/3D/books_3d.png']];
+  const make = (tag, css, parent = document.body) => { const e = document.createElement(tag); e.style.cssText = css; parent.appendChild(e); return e; };
+  const move = (el, frames, opt) => calm ? null : el.animate(frames, opt);
 
-<p align="center">
-<img width="240" alt="Fatolu Peter" src="https://wsrv.nl/?url=raw.githubusercontent.com/Fatolu-peter/prof/main/1794400600957.png&w=480&h=480&fit=cover&mask=circle&output=png"/>
-</p>
+  // Scroll progress bar
+  const bar = make('div', `position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,${G},${L});z-index:9999;pointer-events:none`);
+  addEventListener('scroll', () => bar.style.width = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) * 100 + '%', { passive: true });
 
-<p align="center">
-<img alt="SQL Data Engineer, AI Data Analyst, Power BI Developer, Python Developer" src="https://readme-typing-svg.demolab.com?font=Poppins&weight=700&size=28&duration=2800&pause=900&color=18B800&center=true&vCenter=true&width=600&lines=SQL+Data+Engineer;AI+Data+Analyst;Power+BI+Developer;Python+Developer"/>
-</p>
+  // 3D icons beside section headings
+  document.querySelectorAll('h2').forEach(h => {
+    const m = ICONS.find(([re]) => re.test(h.textContent));
+    if (!m) return;
+    const i = make('img', 'width:clamp(56px,9vw,96px);display:block;margin-bottom:8px', h.parentNode);
+    i.src = art(m[1]); i.alt = ''; h.before(i);
+    move(i, [{ translate: '0 0', rotate: '-4deg' }, { translate: '0 -12px', rotate: '4deg' }], { duration: 2200, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out' });
+  });
 
-<p align="center">
-<b>Building data pipelines, SQL analytics and executive dashboards</b>
-</p>
+  // Project gallery (appears once GALLERY has items)
+  if (GALLERY.length) {
+    const s = make('section', 'max-width:1100px;margin:48px auto;padding:0 20px');
+    const foot = document.querySelector('footer'); if (foot) foot.before(s);
+    make('h2', '', s).textContent = 'Project gallery';
+    const grid = make('div', 'display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))', s);
+    GALLERY.forEach(p => {
+      const a = make('a', `display:block;border:2px solid ${G};border-radius:16px;overflow:hidden;color:inherit;text-decoration:none`, grid);
+      a.href = p.link || p.img; a.target = '_blank'; a.rel = 'noopener'; a.className = 'emp-card';
+      const i = make('img', 'width:100%;aspect-ratio:16/9;object-fit:cover;display:block', a); i.src = p.img; i.alt = p.title;
+      make('b', 'display:block;padding:12px 16px', a).textContent = p.title;
+    });
+  }
 
-<p align="center">
-<a href="https://linkedin.com/in/fatolu-peter"><img src="https://img.shields.io/badge/LinkedIn-18B800?style=for-the-badge" alt="LinkedIn"/></a>
-<a href="mailto:oblissman@gmail.com"><img src="https://img.shields.io/badge/Email_me-000000?style=for-the-badge&logo=gmail&logoColor=5CE000" alt="Email me"/></a>
-<a href="https://github.com/Fatolu-peter/SQL-Data-Analytics-Projects"><img src="https://img.shields.io/badge/SQL_portfolio-000000?style=for-the-badge&logo=github&logoColor=5CE000" alt="SQL portfolio"/></a>
-</p>
+  // Reveal on scroll
+  const seen = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    seen.unobserve(e.target);
+    move(e.target, [{ opacity: 0, translate: '0 36px' }, { opacity: 1, translate: '0 0' }], { duration: 700, easing: 'ease-out' });
+  }), { threshold: .15 });
+  document.querySelectorAll('h2,[class*="card"],article').forEach(e => seen.observe(e));
 
----
+  // Count up figures such as 18,000+
+  document.querySelectorAll('body *').forEach(el => {
+    const t = el.textContent.trim();
+    if (calm || el.children.length || !/^[\d,]+\+?$/.test(t) || !t.includes('+')) return;
+    const end = +t.replace(/\D/g, ''), t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 1600); el.textContent = k < 1 ? Math.round(end * k).toLocaleString('en') : t; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
 
-## 👤 About me
+  // 3D tilt on cards
+  let last;
+  addEventListener('pointermove', e => {
+    if (calm || e.pointerType !== 'mouse') return;
+    const c = e.target.closest('[class*="card"],article');
+    if (last && last !== c) last.style.transform = '';
+    last = c; if (!c) return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    c.style.transform = `perspective(800px) rotateX(${-y * 7}deg) rotateY(${x * 7}deg)`;
+  });
 
-I’m a SQL developer, data engineer and AI data analyst based in Lagos, Nigeria, and the founder of **Emperor Data Analytics**. I turn raw data into clear, business-ready insight.
+  // Click burst
+  addEventListener('click', e => {
+    if (calm || !e.clientX) return;
+    for (let n = 0; n < 14; n++) {
+      const d = make('i', `position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:8px;height:8px;border-radius:50%;background:${n % 2 ? G : L};pointer-events:none;z-index:9999`);
+      const a = n / 14 * Math.PI * 2;
+      d.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * 60}px,${Math.sin(a) * 60}px) scale(0)`, opacity: 0 }], 600).onfinish = () => d.remove();
+    }
+  });
 
-## 🧰 Tech stack
-
-<p>
-<img src="https://img.shields.io/badge/SQL-000000?style=for-the-badge" alt="SQL"/>
-<img src="https://img.shields.io/badge/PostgreSQL-000000?style=for-the-badge&logo=postgresql&logoColor=5CE000" alt="PostgreSQL"/>
-<img src="https://img.shields.io/badge/Power_BI-000000?style=for-the-badge" alt="Power BI"/>
-<img src="https://img.shields.io/badge/Python-000000?style=for-the-badge&logo=python&logoColor=5CE000" alt="Python"/>
-<img src="https://img.shields.io/badge/ETL_Pipelines-18B800?style=for-the-badge" alt="ETL Pipelines"/>
-<img src="https://img.shields.io/badge/Data_Engineering-18B800?style=for-the-badge" alt="Data Engineering"/>
-<img src="https://img.shields.io/badge/Data_Analytics-18B800?style=for-the-badge" alt="Data Analytics"/>
-</p>
-
-## 🚀 Featured SQL projects
-
-| Project | Focus | Skills shown |
-|:--|:--|:--|
-| [**Malta Guinness sales**](https://github.com/Fatolu-peter/SQL-Data-Analytics-Projects/blob/main/MALTA%20GUINESSS.sql) | FMCG revenue and product performance | ETL: cleaning, transformation, analytics tables |
-| [**Netflix**](https://github.com/Fatolu-peter/SQL-Data-Analytics-Projects/blob/main/NETFLIX%20PROJECT.sql%205.sql) | Streaming user analytics | Workflows: KPI pipelines, automated reporting |
-| [**Healthcare (diabetes)**](https://github.com/Fatolu-peter/SQL-Data-Analytics-Projects/blob/main/DIABETIES%20PROJECT%20SOLUTIONS.sql) | Patient visit analysis | Data quality: validation, duplicates, cleaning |
-| [**Spotify**](https://github.com/Fatolu-peter/SQL-Data-Analytics-Projects/blob/main/SPOTIFY%20DATASET%20CHALLNGE%20SOLUTIONS.sql) | Chart and artist analysis | Optimisation: CTEs, window functions, performance |
-| [**Lagos real estate**](https://github.com/Fatolu-peter/SQL-Data-Analytics-Projects/blob/main/REAL%20ESTATE%20DATASET%20SOLUTION.sql) | Property market analysis | Business analysis in SQL |
-
-These projects also prepare datasets for machine learning, predictive analytics and business intelligence.
-
-## 📊 Power BI executive dashboards
-
-<p align="center">
-<a href="https://app.fabric.microsoft.com/links/o_emDkB2Sx?ctid=ca019890-0515-4533-8b8f-d4bdb16a837f&pbi_source=linkShare"><img src="https://img.shields.io/badge/💳_Fintech_dashboard-000000?style=for-the-badge" alt="Fintech dashboard"/></a>
-<a href="https://app.fabric.microsoft.com/links/aVTGMqvSI5?ctid=ca019890-0515-4533-8b8f-d4bdb16a837f&pbi_source=linkShare"><img src="https://img.shields.io/badge/🏦_Banking_dashboard-18B800?style=for-the-badge" alt="Banking dashboard"/></a>
-<a href="https://app.fabric.microsoft.com/links/gE5AgM149U?ctid=ca019890-0515-4533-8b8f-d4bdb16a837f&pbi_source=linkShare"><img src="https://img.shields.io/badge/📈_Sales_dashboard-000000?style=for-the-badge" alt="Sales dashboard"/></a>
-<a href="https://app.fabric.microsoft.com/links/YlYMFYnoij?ctid=ca019890-0515-4533-8b8f-d4bdb16a837f&pbi_source=linkShare"><img src="https://img.shields.io/badge/👥_Customer_dashboard-18B800?style=for-the-badge" alt="Customer dashboard"/></a>
-<a href="https://app.fabric.microsoft.com/links/VRkeILcHVy?ctid=ca019890-0515-4533-8b8f-d4bdb16a837f&pbi_source=linkShare"><img src="https://img.shields.io/badge/💰_Financial_dashboard-000000?style=for-the-badge" alt="Financial dashboard"/></a>
-</p>
-
-## 📈 GitHub activity
-
-<p align="center">
-<img alt="GitHub streak" src="https://streak-stats.demolab.com?user=Fatolu-peter&background=000000&border=18B800&ring=5CE000&fire=5CE000&currStreakNum=FFFFFF&sideNums=FFFFFF&currStreakLabel=5CE000&sideLabels=C9D1C9&dates=8B968B"/>
-</p>
-
----
-
-<p align="center">
-<img width="360" alt="Emperor Data Analytics" src="https://wsrv.nl/?url=raw.githubusercontent.com/Fatolu-peter/prof/main/my_logo.png&w=720&bg=white&output=png"/>
-</p>
-
-<p align="center">
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=120&section=footer&color=0:000000,60:0b3d00,100:18B800"/>
-</p>
+  // Cartoon guide: click for tips
+  const tips = [['Hi! Click me for a tour 👋'], ['See my projects 🚀', /work speaks|portfolio/i], ['Learn data with me 📊', /think with data/i], ['Get Data Decoded 📘', /data decoded/i], ['Let’s work together 🤝', /collaborate|building the future/i]];
+  let n = 0;
+  const box = make('div', 'position:fixed;right:14px;bottom:14px;z-index:9998;display:flex;align-items:flex-end;gap:6px');
+  const say = make('span', `background:#000;color:#fff;border:2px solid ${G};border-radius:14px;padding:8px 12px;font:600 13px sans-serif;max-width:180px`, box);
+  const btn = make('button', 'background:none;border:0;padding:0;cursor:pointer', box);
+  btn.setAttribute('aria-label', 'Take a tour');
+  const guy = make('img', 'width:72px;display:block', btn); guy.src = HERO; guy.alt = '';
+  say.textContent = tips[0][0];
+  setTimeout(() => say.hidden = true, 6000);
+  btn.onclick = () => {
+    n = (n + 1) % tips.length;
+    const [text, re] = tips[n];
+    say.hidden = false; say.textContent = text;
+    move(guy, [{ translate: '0 0' }, { translate: '0 -28px', rotate: '12deg' }, { translate: '0 0' }], 500);
+    const h = re && [...document.querySelectorAll('h2')].find(x => re.test(x.textContent));
+    if (h) h.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); else if (!re) scrollTo({ top: 0, behavior: 'smooth' });
+  };
+})();
